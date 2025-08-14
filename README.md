@@ -29,7 +29,7 @@ Lit-Helper/
 ├── options.html       # Extension options page
 ├── options.js         # Options page scripts
 ├── style.css          # Styles for the extension
-└── images/           # Extension icons
+└── icons/            # Extension icons
     ├── icon16.png
     ├── icon48.png
     └── icon128.png
