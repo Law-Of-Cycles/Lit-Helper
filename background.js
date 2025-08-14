@@ -49,8 +49,8 @@ async function handleSelection(text, tabId) {
   // 通知页面开始加载
   chrome.tabs.sendMessage(tabId, { type: 'LOADING' });
 
-  chrome.storage.sync.get(['apiUrl', 'apiKey', 'modelName'], async (config) => {
-    if (!config.apiUrl || !config.apiKey || !config.modelName) {
+  chrome.storage.sync.get(['apiKey', 'modelName', 'temperature'], async (config) => {
+    if (!config.apiKey || !config.modelName) {
       chrome.tabs.sendMessage(tabId, { type: 'ERROR', content: 'API配置不完整！请在选项页设置。' });
       return;
     }
@@ -63,8 +63,11 @@ async function handleSelection(text, tabId) {
       : PROMPT_SENTENCE + `\n\n"${text}"`;
 
     try {
-      // 使用流式API调用
-      await callLLMApi(config.apiUrl, config.apiKey, config.modelName, finalPrompt, (token) => {
+      // 使用流式API调用，使用默认的OpenAI端点
+      const apiUrl = 'https://api.openai.com/v1/chat/completions';
+      const temperature = parseFloat(config.temperature) || 0.7;
+      
+      await callLLMApi(apiUrl, config.apiKey, config.modelName, finalPrompt, temperature, (token) => {
         // 这是回调函数，每收到一个数据块就发送给content.js
         chrome.tabs.sendMessage(tabId, { type: 'UPDATE', content: token });
       });
@@ -77,7 +80,7 @@ async function handleSelection(text, tabId) {
 }
 
 // === 修改核心：改造为流式处理函数 ===
-async function callLLMApi(apiUrl, apiKey, modelName, prompt, onChunk) {
+async function callLLMApi(apiUrl, apiKey, modelName, prompt, temperature, onChunk) {
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: {
@@ -87,6 +90,7 @@ async function callLLMApi(apiUrl, apiKey, modelName, prompt, onChunk) {
     body: JSON.stringify({
       model: modelName, 
       messages: [{ role: "user", content: prompt }],
+      temperature: temperature,
       stream: true // 关键：开启流式响应
     })
   });

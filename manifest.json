@@ -5,7 +5,8 @@
   "description": "选中英文专有名词或句子，右键进行AI解析，辅助遥感文献阅读。",
   "permissions": [
     "contextMenus",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "host_permissions": [
     "<all_urls>"
