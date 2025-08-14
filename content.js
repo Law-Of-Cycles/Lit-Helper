@@ -1,82 +1,176 @@
-let panel;
-let lastMouseX = 0;
-let lastMouseY = 0;
-let panelContentHolder;
-
-// 记录鼠标最后右键的位置
-document.addEventListener('mousedown', (e) => {
-    if (e.button === 2) { // 2代表右键
-        lastMouseX = e.pageX;
-        lastMouseY = e.pageY;
-    }
-}, true);
-
-// 监听来自background.js的消息
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    switch (message.type) {
-        case 'LOADING':
-            // 初始化面板并显示“加载中”
-            showFloatingPanel(lastMouseX, lastMouseY);
-            panelContentHolder.innerHTML = '正在思考中...';
-            break;
-        case 'UPDATE':
-            // 首次更新时，清空“加载中”提示
-            if (panelContentHolder.innerHTML === '正在思考中...') {
-                panelContentHolder.innerHTML = '';
-            }
-            // 将新收到的文本块追加到内容中 (并处理换行符)
-            panelContentHolder.innerText += message.content;
-            break;
-        case 'DONE':
-            // （可选）流结束后可以做一些处理，比如格式化markdown
-            formatContent();
-            break;
-        case 'ERROR':
-            showFloatingPanel(lastMouseX, lastMouseY);
-            panelContentHolder.innerHTML = `<span style="color: red;">${message.content}</span>`;
-            break;
-    }
-});
-
-function showFloatingPanel(x, y) {
-    if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'lit-helper-panel';
-
-        // 使用<pre>标签来容纳内容，以保留所有空格和换行
-        panelContentHolder = document.createElement('pre');
-        panelContentHolder.id = 'lit-helper-content';
-        panel.appendChild(panelContentHolder);
+class SidebarManager {
+    constructor() {
+        this.selectedText = '';
+        this.currentContent = '';
         
-        document.body.appendChild(panel);
-
-        // 点击外部关闭面板
-        document.addEventListener('click', (e) => {
-            if (panel && !panel.contains(e.target)) {
-                panel.style.display = 'none';
+        // Create sidebar with Shadow DOM
+        this.sidebar = document.createElement('div');
+        this.sidebar.id = 'lit-helper-sidebar';
+        this.shadowRoot = this.sidebar.attachShadow({ mode: 'open' });
+        
+        // Import styles and create container
+        this.shadowRoot.innerHTML = `
+            <link rel="stylesheet" href="${chrome.runtime.getURL('sidebar.css')}">
+            <div id="sidebar-container">
+                <div id="sidebar-header">
+                    <h3>Lit-Helper AI Assistant</h3>
+                    <button id="close-btn">&times;</button>
+                </div>
+                <div id="sidebar-content"></div>
+            </div>
+        `;
+        
+        this.container = this.shadowRoot.getElementById('sidebar-container');
+        this.contentArea = this.shadowRoot.getElementById('sidebar-content');
+        
+        // Style the sidebar host element
+        this.sidebar.style.position = 'fixed';
+        this.sidebar.style.right = '0';
+        this.sidebar.style.top = '0';
+        this.sidebar.style.height = '100%';
+        this.sidebar.style.width = '400px';
+        this.sidebar.style.display = 'none';
+        this.sidebar.style.zIndex = '10000';
+        
+        document.body.appendChild(this.sidebar);
+        
+        // Setup event listeners
+        this.setupEventListeners();
+        
+        // Listen for messages
+        chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+            this.handleMessage(message);
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => this.cleanup());
+    }
+    
+    setupEventListeners() {
+        // Close button
+        const closeBtn = this.shadowRoot.getElementById('close-btn');
+        closeBtn.addEventListener('click', () => this.toggle());
+        
+        // Listen for context menu trigger
+        document.addEventListener('mousedown', (e) => {
+            if (e.button === 2) { // Right click
+                this.selectedText = window.getSelection().toString();
             }
         }, true);
     }
-
-    // 调整位置，避免超出屏幕
-    const panelWidth = Math.min(450, window.innerWidth - 40);
-    panel.style.maxWidth = `${panelWidth}px`;
     
-    let left = x + 10;
-    if (left + panelWidth > window.innerWidth) {
-        left = window.innerWidth - panelWidth - 20;
+    handleMessage(message) {
+        switch (message.type) {
+            case 'TOGGLE_SIDEBAR':
+                this.toggle();
+                break;
+            case 'LOADING':
+                this.showLoading();
+                this.wrapSelectedText();
+                break;
+            case 'UPDATE':
+                this.updateContent(message.content);
+                break;
+            case 'DONE':
+                this.formatContent();
+                break;
+            case 'ERROR':
+                this.showError(message.content);
+                break;
+        }
     }
 
-    panel.style.top = `${y + 10}px`;
-    panel.style.left = `${left}px`;
-    panel.style.display = 'block';
+    showLoading() {
+        this.currentContent = '';
+        this.contentArea.innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>正在思考中...</p>
+            </div>
+        `;
+        this.sidebar.style.display = 'block';
+    }
+
+    showError(msg) {
+        this.contentArea.innerHTML = `
+            <div class="error">
+                <p>${msg}</p>
+            </div>
+        `;
+        this.sidebar.style.display = 'block';
+    }
+    
+    updateContent(content) {
+        // First update clears loading message
+        if (this.currentContent === '') {
+            this.contentArea.innerHTML = '<pre class="content-pre"></pre>';
+        }
+        this.currentContent += content;
+        const pre = this.contentArea.querySelector('.content-pre');
+        if (pre) {
+            pre.textContent = this.currentContent;
+        }
+    }
+    
+    formatContent() {
+        const pre = this.contentArea.querySelector('.content-pre');
+        if (!pre) return;
+        
+        // Convert markdown bold to HTML
+        let formattedHtml = this.currentContent
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+        
+        this.contentArea.innerHTML = `<div class="formatted-content">${formattedHtml}</div>`;
+    }
+
+    renderTerm(data) {
+        this.contentArea.innerHTML = `
+            <div class="term-content">
+                ${this.formatTermData(data)}
+            </div>
+        `;
+        this.sidebar.style.display = 'block';
+    }
+
+    renderSentence(data) {
+        this.contentArea.innerHTML = `
+            <div class="sentence-content">
+                ${this.formatSentenceData(data)}
+            </div>
+        `;
+        this.sidebar.style.display = 'block';
+    }
+    
+    formatTermData(data) {
+        // Format term explanation data
+        return data.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                   .replace(/\n/g, '<br>');
+    }
+    
+    formatSentenceData(data) {
+        // Format sentence analysis data
+        return data.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                   .replace(/\n/g, '<br>');
+    }
+
+    toggle() {
+        this.sidebar.style.display = this.sidebar.style.display === 'none' ? 'block' : 'none';
+    }
+
+    wrapSelectedText() {
+        const selectedText = window.getSelection().toString();
+        if (selectedText) {
+            const range = window.getSelection().getRangeAt(0);
+            const mark = document.createElement('mark');
+            mark.className = 'neon';
+            range.surroundContents(mark);
+        }
+    }
+
+    cleanup() {
+        this.sidebar.remove();
+    }
 }
 
-// 流结束后，对最终内容进行格式化
-function formatContent() {
-    if (!panelContentHolder) return;
-    // 将 **text** 这样的markdown粗体转换为<strong>标签
-    let finalHtml = panelContentHolder.innerText;
-    finalHtml = finalHtml.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    panelContentHolder.innerHTML = finalHtml;
-}
+const sidebarManager = new SidebarManager();
