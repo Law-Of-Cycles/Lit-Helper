@@ -1,0 +1,185 @@
+/* CSS variables for shadow DOM */
+:host {
+    --primary-color: #667eea;
+    --secondary-color: #48bb78;
+    --background-color: #ffffff;
+    --text-color: #333333;
+}
+
+/* Sidebar container styles */
+#sidebar-container {
+    width: 360px;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    transition: transform 0.3s ease;
+}
+
+#sidebar-container.hidden {
+    transform: translateX(-360px);
+}
+
+/* Header styles */
+#sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#sidebar-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#close-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+#close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Content area styles */
+#sidebar-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Loading styles */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+}
+
+.spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading p {
+    margin-top: 16px;
+    color: #666;
+}
+
+/* Error styles */
+.error {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    border-radius: 4px;
+    padding: 16px;
+}
+
+.error p {
+    margin: 0;
+    color: #c33;
+}
+
+/* Content display styles */
+.content-pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 0;
+    font-family: inherit;
+    color: #333;
+}
+
+.formatted-content {
+    word-wrap: break-word;
+}
+
+.formatted-content strong {
+    color: #667eea;
+    font-weight: 600;
+}
+
+/* Term and sentence specific styles */
+.term-content {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 16px;
+    border: 2px solid #667eea;
+}
+
+.sentence-content {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 16px;
+    border: 2px dashed #48bb78;
+}
+
+/* Scrollbar styles */
+#sidebar-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+#sidebar-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#sidebar-content::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+#sidebar-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+p {
+    margin: 8px 0;
+}
+
+ul, ol {
+    margin: 8px 0;
+    padding-left: 24px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    #sidebar-container {
+        width: 100vw;
+    }
+}

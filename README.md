@@ -1,40 +1,116 @@
-# Lit-Helper
+# Lit-Helper 2.0: AI 阅读伴侣
 
-A Chrome extension that provides literature assistance features.
+一款帮助您理解技术文献的 Chrome 扩展程序，通过 AI 驱动的解释功能，让遥感论文和技术文档阅读变得轻松。
 
-## Features
+## 功能特色
 
-- Literature text highlighting
-- Quick annotation tools
-- Enhanced reading experience
+- **AI 术语解释**：右键点击任何技术术语（1-4个词），即可获得即时的上下文解释
+- **长难句分析**：选中复杂句子，获得详细的语法结构分解
+- **滑动侧边栏界面**：优雅的侧边栏从右侧滑入，不干扰阅读
+- **流式响应**：实时流式传输 AI 响应，反馈更快速
+- **深色/浅色主题**：在选项页面中自由切换主题
+- **霓虹文本高亮**：选中的文本以醒目的霓虹效果高亮显示
 
-## Installation
+## 安装方法
 
-1. Clone this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode"
-4. Click "Load unpacked" and select the project directory
+1. 克隆此仓库
+   ```bash
+   git clone https://github.com/Law-Of-Cycles/Lit-Helper.git
+   ```
+2. 打开 Chrome 浏览器，访问 `chrome://extensions/`
+3. 在右上角启用「开发者模式」
+4. 点击「加载已解压的扩展程序」，选择项目目录
 
-## Usage
+## 使用说明
 
-After installation, the extension will be available in your Chrome toolbar. Click the icon to access the features.
+### 初始设置
+1. 点击扩展图标选择「选项」，或右键扩展图标选择「选项」
+2. 输入您的 OpenAI API 密钥
+3. （可选）自定义模型名称和温度参数
+4. 点击「保存设置」并测试连接
 
-## Project Structure
+### 使用扩展
+
+#### 术语解释：
+1. 在任意网页上选中技术术语（1-4个词）
+2. 右键选择「用 Lit-Helper 分析」
+3. 侧边栏将滑入并显示：
+   - 核心释义（中文精准翻译）
+   - 通俗解释（简单易懂的比喻）
+   - 应用场景（实际使用示例）
+
+#### 长难句分析：
+1. 选中一个长句或复杂句子
+2. 右键选择「用 Lit-Helper 分析」
+3. 侧边栏将显示：
+   - 完整中文翻译
+   - 句法结构拆解
+   - 核心词汇解释
+
+#### 侧边栏控制：
+- 点击 ✕ 按钮关闭侧边栏
+- 点击工具栏中的扩展图标切换侧边栏显示/隐藏
+- 侧边栏会记住其显示状态
+
+## 项目结构
 
 ```
 Lit-Helper/
-├── manifest.json      # Extension manifest
-├── background.js      # Background scripts
-├── content.js         # Content scripts
-├── options.html       # Extension options page
-├── options.js         # Options page scripts
-├── style.css          # Styles for the extension
-└── images/           # Extension icons
+├── manifest.json      # 扩展清单文件 (v3)
+├── background.js      # 处理 API 调用的服务工作器
+├── content.js         # 包含侧边栏管理器的内容脚本
+├── options.html       # 使用 Tailwind UI 的设置页面
+├── options.js         # 选项页面逻辑
+├── style.css          # 主样式和主题变量
+├── sidebar.css        # 侧边栏专用样式
+└── icons/            # 扩展图标
     ├── icon16.png
     ├── icon48.png
     └── icon128.png
 ```
 
-## License
+## v2.0 版本亮点
 
-This project is licensed under the MIT License.
+- **Shadow DOM 隔离**：侧边栏使用 Shadow DOM 防止样式冲突
+- **流式 API**：实时令牌流传输，响应速度更快
+- **现代化 UI**：选项页面采用 Tailwind CSS，支持深色模式
+- **智能检测**：自动判断选中内容是术语还是句子
+- **最小权限**：仅需要 contextMenus 和 activeTab 权限
+
+## 配置说明
+
+本扩展使用 OpenAI API 进行 AI 响应。您需要：
+- OpenAI API 密钥（在 https://platform.openai.com 获取）
+- 充足的 API 额度
+
+### 默认设置：
+- 模型：`gpt-4o`（可自定义）
+- 温度：`0.7`（可在 0-2 之间调整）
+- API 端点：OpenAI 默认端点
+
+## 界面预览
+
+![术语解释](screenshots/term-explanation.gif)
+*右键点击技术术语获得即时解释*
+
+![句子分析](screenshots/sentence-analysis.gif)
+*复杂句子的语法结构分解*
+
+![选项页面](screenshots/options-page.png)
+*简洁现代的选项页面，支持深色模式*
+
+## 技术特点
+
+- 使用 Manifest V3 规范
+- 支持流式 API 响应
+- Shadow DOM 技术防止样式污染
+- 响应式设计，适配不同屏幕尺寸
+- 使用 Tailwind CSS 构建现代化界面
+
+## 贡献指南
+
+欢迎提交 Pull Request！如果您有任何建议或发现问题，请在 Issues 中提出。
+
+## 开源协议
+
+本项目采用 MIT 协议开源。
